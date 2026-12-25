@@ -1,0 +1,1 @@
+export default function Home(){return <section className="panel"><h1>Connected care, clearer records.</h1><p>MediConnect brings patient health records and hospital workflows together with consent-led access.</p><p>Choose a portal from the navigation to continue.</p></section>}
