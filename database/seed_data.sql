@@ -1,0 +1,1 @@
+-- Add synthetic development fixtures only. Never seed real patient information.
