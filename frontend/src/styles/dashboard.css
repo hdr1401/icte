@@ -1,0 +1,8 @@
+.mc-shell { display: flex; min-height: 100vh; }
+.mc-sidebar { width: 250px; background: #fff; border-right: 1px solid #E2E8F0; padding: 20px 14px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+.mc-sidebar-link { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; color: #475569; }
+.mc-sidebar-link:hover,.mc-sidebar-link.active { background: #EFF6FF; color: #2563EB; }
+.mc-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mc-header { height: 64px; background: #fff; border-bottom: 1px solid #E2E8F0; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; }
+.mc-content { padding: 24px; max-width: 1200px; width: 100%; margin: 0 auto; }
+@media (max-width: 768px) { .mc-shell { flex-direction: column; } .mc-sidebar { width: 100%; border-right: none; border-bottom: 1px solid #E2E8F0; flex-direction: row; overflow-x: auto; } }
