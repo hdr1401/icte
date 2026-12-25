@@ -1,0 +1,1 @@
+export default function PatientLogin(){return <section className="panel"><h1>Patient portal</h1><label>Registered mobile number<input type="tel" placeholder="10-digit mobile number"/></label><button>Request OTP</button><p>OTP delivery and verification will be connected to the backend.</p></section>}
