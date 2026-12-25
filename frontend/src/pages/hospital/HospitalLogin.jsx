@@ -1,0 +1,1 @@
+export default function HospitalLogin(){return <section className="panel"><h1>Hospital portal</h1><label>Work email<input type="email" placeholder="name@hospital.in"/></label><label>Password<input type="password"/></label><button>Sign in</button><p>Only platform-approved hospitals can access patient services.</p></section>}
