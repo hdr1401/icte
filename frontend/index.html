@@ -1,13 +1,1307 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" href="/favicon.ico" />
-    <title>MediConnect — Centralized Health Records</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediConnect — Centralized Hospital & Patient Health Record Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #2563EB;
+      --primary-hover: #1D4ED8;
+      --primary-soft: #EFF6FF;
+      --secondary: #0F172A;
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-2: #F1F5F9;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --success: #16A34A;
+      --success-soft: #ECFDF5;
+      --warning: #F59E0B;
+      --warning-soft: #FFFBEB;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-lg: 0 10px 25px -5px rgba(15, 23, 42, 0.1);
+    }
+
+    html.dark {
+      --bg: #020617;
+      --surface: #0F172A;
+      --surface-2: #1E293B;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --border: #1E293B;
+      --primary-soft: rgba(37, 99, 235, 0.16);
+      --success-soft: rgba(22, 163, 74, 0.16);
+      --warning-soft: rgba(245, 158, 11, 0.16);
+      --danger-soft: rgba(220, 38, 38, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select, textarea { font-family: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    /* Layout helpers */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    .flex { display: flex; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .flex-wrap { flex-wrap: wrap; }
+    .gap-2 { gap: 8px; }
+    .gap-3 { gap: 12px; }
+    .gap-4 { gap: 16px; }
+    .gap-6 { gap: 24px; }
+    .grid { display: grid; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .mt-2 { margin-top: 8px; }
+    .mt-3 { margin-top: 12px; }
+    .mt-4 { margin-top: 16px; }
+    .mt-6 { margin-top: 24px; }
+    .mb-4 { margin-bottom: 16px; }
+    .text-xs { font-size: 12px; }
+    .text-sm { font-size: 14px; }
+    .text-muted { color: var(--muted); }
+    .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .font-bold { font-weight: 700; }
+    .font-semibold { font-weight: 600; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--secondary); color: #fff; }
+    .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-outline:hover { background: var(--surface-2); }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ghost { background: transparent; color: var(--muted); }
+    .btn-ghost:hover { background: var(--surface-2); color: var(--text); }
+
+    /* Cards & Badges */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .badge-blue { background: var(--primary-soft); color: var(--primary); }
+    .badge-green { background: var(--success-soft); color: var(--success); }
+    .badge-amber { background: var(--warning-soft); color: #B45309; }
+    .badge-red { background: var(--danger-soft); color: var(--danger); }
+    .badge-slate { background: var(--surface-2); color: var(--muted); }
+
+    /* Form Controls */
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .field label { font-size: 12.5px; font-weight: 600; color: var(--text); }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13.5px;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: 2px solid rgba(37, 99, 235, 0.25);
+      border-color: var(--primary);
+    }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 11px 14px; border-bottom: 1px solid var(--border); }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: var(--surface-2); }
+
+    /* Navbar */
+    .pub-nav {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      height: 64px;
+      display: flex; align-items: center;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--primary); color: #fff;
+      display: grid; place-items: center; font-weight: 800;
+    }
+
+    /* Hero */
+    .hero { padding: 64px 0; background: var(--surface); border-bottom: 1px solid var(--border); }
+    .hero h1 { font-size: clamp(30px, 4.2vw, 48px); line-height: 1.12; letter-spacing: -0.02em; }
+    .hero-preview {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow-lg);
+    }
+
+    /* Portal Shell */
+    .portal-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 252px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex; flex-direction: column;
+      flex-shrink: 0;
+    }
+    .sidebar-header {
+      height: 64px; padding: 0 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-nav { flex: 1; padding: 14px 10px; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+    .nav-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 12px; border-radius: 8px;
+      font-size: 13.5px; font-weight: 500; color: var(--muted);
+      cursor: pointer; border: none; background: transparent; width: 100%; text-align: left;
+    }
+    .nav-item:hover { background: var(--surface-2); color: var(--text); }
+    .nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
+    .portal-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .portal-topbar {
+      height: 64px; background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 24px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 30;
+    }
+    .portal-body { padding: 24px; max-width: 1200px; width: 100%; margin: 0 auto; }
+
+    /* Stat Card */
+    .stat-val { font-size: 26px; font-weight: 700; margin-top: 6px; }
+    .stat-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(2, 6, 23, 0.6);
+      display: flex; align-items: center; justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%; max-width: 640px; max-height: 90vh;
+      overflow: hidden; display: flex; flex-direction: column;
+      box-shadow: var(--shadow-lg);
+    }
+    .modal-head {
+      padding: 16px 20px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-body { padding: 20px; overflow-y: auto; }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed; bottom: 20px; right: 20px; z-index: 80;
+      display: flex; flex-direction: column; gap: 10px; max-width: 340px;
+    }
+    .toast {
+      background: var(--surface); border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px; padding: 12px 14px;
+      box-shadow: var(--shadow-lg); font-size: 13px;
+    }
+    .toast.success { border-left-color: var(--success); }
+    .toast.warning { border-left-color: var(--warning); }
+    .toast.danger { border-left-color: var(--danger); }
+
+    /* Responsive */
+    .mobile-only { display: none; }
+    @media (max-width: 900px) {
+      .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed; inset: 0 auto 0 0; z-index: 50;
+        transform: translateX(-100%); transition: transform 0.2s ease;
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-only { display: inline-flex; }
+      .hide-mobile { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-wrap"></div>
+
+  <script>
+    /* ============================================================
+       MEDICONNECT — SINGLE-FILE GITHUB PAGES FRONTEND PROTOTYPE
+       Portals: Landing | Auth | Patient | Hospital | Super Admin
+       Persistence: localStorage (Ready for FastAPI replacement)
+       ============================================================ */
+
+    const STORE_KEY = 'mediconnect_ghpages_v1';
+
+    const DEFAULT_STATE = {
+      theme: 'light',
+      session: null, // { role, name, email, patientId, hospitalId }
+      patients: [
+        {
+          id: 'pat-1', patientId: 'MED-2026-00001', fullName: 'Rahul Sharma', dob: '1992-06-14',
+          age: 34, gender: 'Male', mobile: '9876543210', email: 'patient@demo.com',
+          bloodGroup: 'B+', address: '402 Green Park, Vesu, Surat, Gujarat',
+          allergies: ['Penicillin (Severe)', 'Dust Mites (Mild)'], registeredAt: '2025-11-12'
+        },
+        {
+          id: 'pat-2', patientId: 'MED-2026-00002', fullName: 'Neha Patel', dob: '1988-09-22',
+          age: 38, gender: 'Female', mobile: '9825011223', email: 'neha.patel@example.com',
+          bloodGroup: 'O+', address: '14 Satellite Enclave, Ahmedabad, Gujarat',
+          allergies: ['Sulfa Drugs (Moderate)'], registeredAt: '2026-01-08'
+        },
+        {
+          id: 'pat-3', patientId: 'MED-2026-00003', fullName: 'Arjun Verma', dob: '1975-03-05',
+          age: 51, gender: 'Male', mobile: '9811223344', email: 'arjun.verma@example.com',
+          bloodGroup: 'A+', address: '88 Indiranagar, Bengaluru, Karnataka',
+          allergies: [], registeredAt: '2026-02-19'
+        }
+      ],
+      hospitals: [
+        {
+          id: 'hosp-1', name: 'Apollo Multispeciality Hospital', regNo: 'REG-GJ-2019-88412',
+          type: 'Multispeciality', city: 'Surat', state: 'Gujarat', contact: '+91 261 247 8900',
+          email: 'hospital@demo.com', adminName: 'Dr. Siddharth Rao', status: 'APPROVED', submittedDate: '2025-10-05'
+        },
+        {
+          id: 'hosp-2', name: 'Fortis Care Heart Institute', regNo: 'REG-MH-2020-44109',
+          type: 'Super Speciality', city: 'Mumbai', state: 'Maharashtra', contact: '+91 22 4925 4200',
+          email: 'admin@fortiscare.demo', adminName: 'Ms. Sunita Nair', status: 'APPROVED', submittedDate: '2025-11-18'
+        },
+        {
+          id: 'hosp-3', name: 'City Pulse Diagnostics & Hospital', regNo: 'REG-GJ-2026-10924',
+          type: 'General Hospital', city: 'Ahmedabad', state: 'Gujarat', contact: '+91 79 2692 1100',
+          email: 'compliance@citypulse.org', adminName: 'Dr. Hemant Joshi', status: 'PENDING', submittedDate: '2026-12-21'
+        },
+        {
+          id: 'hosp-4', name: 'Sunrise Trauma & Ortho Center', regNo: 'REG-KA-2026-77315',
+          type: 'Super Speciality', city: 'Bengaluru', state: 'Karnataka', contact: '+91 80 4123 9000',
+          email: 'ops@sunrisetrauma.in', adminName: 'Mr. Prakash Shetty', status: 'PENDING', submittedDate: '2026-12-23'
+        }
+      ],
+      doctors: [
+        { id: 'doc-1', hospitalId: 'hosp-1', name: 'Dr. Vikram Deshmukh', department: 'Cardiology', license: 'MCI-GJ-38102', status: 'Active' },
+        { id: 'doc-2', hospitalId: 'hosp-1', name: 'Dr. Ananya Mehta', department: 'General Medicine', license: 'MCI-GJ-44291', status: 'Active' },
+        { id: 'doc-3', hospitalId: 'hosp-2', name: 'Dr. Sameer Kapoor', department: 'Respiratory Medicine', license: 'MCI-MH-60129', status: 'Active' }
+      ],
+      records: [
+        {
+          id: 'rec-1', code: 'MR-2026-1042', patientId: 'MED-2026-00001', patientName: 'Rahul Sharma',
+          hospitalId: 'hosp-1', hospitalName: 'Apollo Multispeciality Hospital', doctorName: 'Dr. Vikram Deshmukh',
+          department: 'Cardiology', visitDate: '2026-12-14', visitType: 'Outpatient (OPD)',
+          symptoms: 'Mild morning headache, occasional elevated home BP readings',
+          diagnosis: 'Stage 1 Essential Hypertension (Controlled)',
+          bp: '132/84 mmHg', hr: '74 bpm', temp: '98.4 °F', weight: '76 kg',
+          allergies: 'Penicillin (Severe)',
+          notes: 'Responding well to low-dose ARB therapy. Advised 30 min brisk walking daily and repeat lipid profile in 3 months.',
+          prescriptions: [
+            { name: 'Telmisartan', dosage: '40 mg', frequency: 'Once daily (Morning)', duration: '90 days', instructions: 'After breakfast' },
+            { name: 'Rosuvastatin', dosage: '10 mg', frequency: 'Once daily (Night)', duration: '90 days', instructions: 'After dinner' }
+          ],
+          labReports: [{ name: 'Comprehensive Lipid Profile', date: '2026-12-13', status: 'Normal', summary: 'Total Cholesterol 182 mg/dL, LDL 104 mg/dL.' }],
+          status: 'FINALIZED',
+          amendments: [{ date: '2026-12-15', by: 'Dr. Vikram Deshmukh', reason: 'Clarification', note: 'Home BP target <125/80 mmHg.' }]
+        },
+        {
+          id: 'rec-2', code: 'MR-2026-0891', patientId: 'MED-2026-00001', patientName: 'Rahul Sharma',
+          hospitalId: 'hosp-2', hospitalName: 'Fortis Care Heart Institute', doctorName: 'Dr. Sameer Kapoor',
+          department: 'Respiratory Medicine', visitDate: '2026-09-22', visitType: 'Follow-up',
+          symptoms: 'Seasonal dry cough and nasal congestion for 5 days',
+          diagnosis: 'Allergic Rhinitis',
+          bp: '126/80 mmHg', hr: '78 bpm', temp: '98.6 °F', weight: '77 kg',
+          allergies: 'Penicillin (Severe), Dust Mites (Mild)',
+          notes: 'Chest clear. Prescribed non-sedating antihistamine and saline nasal spray.',
+          prescriptions: [{ name: 'Fluticasone Nasal Spray', dosage: '50 mcg', frequency: 'Once daily', duration: '30 days', instructions: 'Morning use' }],
+          labReports: [{ name: 'CBC & IgE Panel', date: '2026-09-21', status: 'Attention Needed', summary: 'Eosinophils 6.5% (mildly elevated).' }],
+          status: 'FINALIZED',
+          amendments: []
+        }
+      ],
+      appointments: [
+        { id: 'apt-1', patientId: 'MED-2026-00001', patientName: 'Rahul Sharma', hospitalId: 'hosp-1', hospitalName: 'Apollo Multispeciality Hospital', doctorName: 'Dr. Vikram Deshmukh', date: '2026-12-28', time: '10:30 AM', status: 'Scheduled', reason: 'Quarterly BP & Lipid Review' },
+        { id: 'apt-2', patientId: 'MED-2026-00002', patientName: 'Neha Patel', hospitalId: 'hosp-1', hospitalName: 'Apollo Multispeciality Hospital', doctorName: 'Dr. Ananya Mehta', date: '2026-12-26', time: '11:00 AM', status: 'Scheduled', reason: 'Routine Follow-up' }
+      ],
+      consents: [
+        {
+          id: 'cns-1', patientId: 'MED-2026-00001', patientName: 'Rahul Sharma',
+          hospitalId: 'hosp-1', hospitalName: 'Apollo Multispeciality Hospital',
+          purpose: 'Cardiology Consultation & Medication Review', duration: '30 Days',
+          status: 'GRANTED', date: '2026-12-14 09:02 AM'
+        },
+        {
+          id: 'cns-2', patientId: 'MED-2026-00001', patientName: 'Rahul Sharma',
+          hospitalId: 'hosp-2', hospitalName: 'Fortis Care Heart Institute',
+          purpose: 'Pulmonology Follow-up & Allergy Verification', duration: '7 Days',
+          status: 'AWAITING_CONSENT', date: '2026-12-24 02:30 PM'
+        }
+      ],
+      auditLogs: [
+        { id: 'aud-1', time: '2026-12-24 14:30', actor: 'Fortis Care Heart Institute', action: 'CONSENT_REQUESTED', target: 'MED-2026-00001', severity: 'INFO' },
+        { id: 'aud-2', time: '2026-12-23 16:10', actor: 'Sunrise Trauma & Ortho Center', action: 'HOSPITAL_APPLIED', target: 'REG-KA-2026-77315', severity: 'INFO' },
+        { id: 'aud-3', time: '2026-12-15 09:10', actor: 'Dr. Vikram Deshmukh', action: 'RECORD_AMENDED', target: 'MR-2026-1042', severity: 'WARNING' }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_STATE));
+      } catch {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    let state = loadState();
+    let route = location.hash.replace('#', '') || '/';
+    let sidebarOpen = false;
+    let searchQuery = 'MED-2026-00001';
+    let searchedPatientId = 'MED-2026-00001';
+
+    function saveState() {
+      localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyTheme();
+      render();
+    }
+
+    function navigate(path) {
+      route = path;
+      location.hash = path;
+      sidebarOpen = false;
+      render();
+      window.scrollTo(0, 0);
+    }
+
+    function toast(title, desc = '', type = 'info') {
+      const root = document.getElementById('toast-root');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.innerHTML = `<div class="font-semibold">${title}</div>${desc ? `<div class="text-xs text-muted mt-2" style="margin-top:3px">${desc}</div>` : ''}`;
+      root.appendChild(el);
+      setTimeout(() => el.remove(), 3800);
+    }
+
+    function maskMobile(m = '') {
+      const d = String(m).replace(/\D/g, '');
+      return d.length >= 4 ? `${d.slice(0, 2)}******${d.slice(-2)}` : '******';
+    }
+
+    function addAudit(actor, action, target, severity = 'INFO') {
+      state.auditLogs.unshift({
+        id: 'aud-' + Date.now(),
+        time: new Date().toISOString().slice(0, 16).replace('T', ' '),
+        actor, action, target, severity
+      });
+    }
+
+    function demoLogin(role) {
+      if (role === 'patient') {
+        const p = state.patients[0];
+        state.session = { role: 'patient', name: p.fullName, email: p.email, patientId: p.patientId };
+        saveState();
+        toast('Signed in as Patient', 'Rahul Sharma (MED-2026-00001)', 'success');
+        navigate('/patient');
+      } else if (role === 'hospital') {
+        const h = state.hospitals.find(x => x.status === 'APPROVED') || state.hospitals[0];
+        state.session = { role: 'hospital', name: h.name, email: h.email, hospitalId: h.id };
+        saveState();
+        toast('Signed in as Hospital', h.name, 'success');
+        navigate('/hospital');
+      } else {
+        state.session = { role: 'admin', name: 'Platform Super Admin', email: 'admin@demo.com' };
+        saveState();
+        toast('Signed in as Super Admin', 'Governance Portal Ready', 'success');
+        navigate('/admin');
+      }
+    }
+
+    function logout() {
+      state.session = null;
+      saveState();
+      toast('Logged out', '', 'info');
+      navigate('/login');
+    }
+
+    function openModal(title, html) {
+      document.getElementById('modal-root').innerHTML = `
+        <div class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+          <div class="modal-box">
+            <div class="modal-head">
+              <strong>${title}</strong>
+              <button class="btn btn-ghost btn-sm" onclick="closeModal()">✕</button>
+            </div>
+            <div class="modal-body">${html}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function closeModal() {
+      document.getElementById('modal-root').innerHTML = '';
+    }
+
+    function printRecord(recordId) {
+      const r = state.records.find(x => x.id === recordId);
+      if (!r) return;
+      const w = window.open('', '_blank', 'width=820,height=650');
+      if (!w) { toast('Popup blocked', 'Allow popups to print PDF.', 'warning'); return; }
+      w.document.write(`
+        <html><head><title>MediConnect Record ${r.code}</title>
+        <style>body{font-family:Inter,sans-serif;padding:28px;color:#0F172A}h2{color:#2563EB;border-bottom:1px solid #E2E8F0;padding-bottom:6px}table{width:100%;border-collapse:collapse;margin-top:10px}th,td{border:1px solid #E2E8F0;padding:8px;text-align:left;font-size:13px}</style>
+        </head><body>
+        <h2>MediConnect Health Record — ${r.code}</h2>
+        <p><strong>Hospital:</strong> ${r.hospitalName} (${r.department}) | <strong>Doctor:</strong> ${r.doctorName} | <strong>Date:</strong> ${r.visitDate}</p>
+        <p><strong>Patient:</strong> ${r.patientName} (${r.patientId})</p>
+        <p><strong>Diagnosis:</strong> ${r.diagnosis} | <strong>Vitals:</strong> BP ${r.bp}, HR ${r.hr}, Temp ${r.temp}</p>
+        <p><strong>Notes:</strong> ${r.notes}</p>
+        <h3>Prescriptions</h3>
+        <table><tr><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Duration</th></tr>
+        ${r.prescriptions.map(m => `<tr><td>${m.name}</td><td>${m.dosage}</td><td>${m.frequency}</td><td>${m.duration}</td></tr>`).join('')}
+        </table>
+        <script>window.onload=()=>window.print()</script></body></html>
+      `);
+      w.document.close();
+    }
+
+    function viewRecordModal(recordId, allowAmend = false) {
+      const r = state.records.find(x => x.id === recordId);
+      if (!r) return;
+      openModal(`${r.diagnosis} (${r.code})`, `
+        <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+          <span class="badge badge-green">Immutable Finalized Record</span>
+          <button class="btn btn-outline btn-sm" onclick="printRecord('${r.id}')">Download / Print PDF</button>
+        </div>
+        <div class="grid grid-2 gap-3 text-sm mb-4">
+          <div><span class="text-xs text-muted">Hospital</span><div class="font-semibold">${r.hospitalName}</div></div>
+          <div><span class="text-xs text-muted">Doctor & Date</span><div class="font-semibold">${r.doctorName} • ${r.visitDate}</div></div>
+          <div><span class="text-xs text-muted">Vitals</span><div class="font-semibold">BP ${r.bp} • HR ${r.hr} • ${r.temp}</div></div>
+          <div><span class="text-xs text-muted">Allergies</span><div class="font-semibold" style="color:var(--danger)">${r.allergies || 'None'}</div></div>
+        </div>
+        <div class="field"><label>Clinical Notes</label><div class="card" style="padding:12px;font-size:13px">${r.notes}</div></div>
+        <div class="field"><label>Prescriptions</label>
+          <div class="table-wrap"><table><tr><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Duration</th></tr>
+            ${r.prescriptions.map(m => `<tr><td><strong>${m.name}</strong></td><td>${m.dosage}</td><td>${m.frequency}</td><td>${m.duration}</td></tr>`).join('')}
+          </table></div>
+        </div>
+        <div class="field"><label>Amendments (${r.amendments.length})</label>
+          ${r.amendments.length === 0 ? '<p class="text-xs text-muted">No amendments logged.</p>' : r.amendments.map(a => `<div class="card" style="padding:10px;background:var(--warning-soft);margin-bottom:6px;font-size:12px"><strong>${a.date} — ${a.by} (${a.reason}):</strong> ${a.note}</div>`).join('')}
+        </div>
+        ${allowAmend ? `
+          <form onsubmit="submitAmendment(event, '${r.id}')" class="mt-4" style="border-top:1px solid var(--border);padding-top:14px">
+            <div class="field"><label>Append Immutable Amendment</label>
+              <input id="amd-note" class="input" required placeholder="Add clinical clarification or addendum..." />
+            </div>
+            <button class="btn btn-primary btn-sm" type="submit">Append Amendment</button>
+          </form>
+        ` : ''}
+      `);
+    }
+
+    function submitAmendment(e, recordId) {
+      e.preventDefault();
+      const note = document.getElementById('amd-note').value.trim();
+      if (!note) return;
+      const r = state.records.find(x => x.id === recordId);
+      r.amendments.push({ date: new Date().toISOString().slice(0, 10), by: state.session?.name || 'Physician', reason: 'Addendum', note });
+      addAudit(state.session?.name || 'Hospital', 'RECORD_AMENDED', r.code, 'WARNING');
+      saveState();
+      closeModal();
+      toast('Amendment Appended', 'Original record remains immutable.', 'success');
+      render();
+    }
+
+    /* ==================== LANDING PAGE ==================== */
+    function renderLanding() {
+      return `
+        <header class="pub-nav">
+          <div class="container flex justify-between items-center" style="width:100%">
+            <a href="#/" class="brand" onclick="navigate('/')"><span class="brand-icon">M</span> MediConnect</a>
+            <nav class="flex items-center gap-6 text-sm hide-mobile">
+              <a href="#/" onclick="navigate('/')">Home</a>
+              <a href="#features">Features</a>
+              <a href="#how">How It Works</a>
+              <a href="#/login" onclick="navigate('/login')">Login</a>
+            </nav>
+            <div class="flex items-center gap-2">
+              <button class="btn btn-outline btn-sm" onclick="toggleTheme()">${state.theme === 'dark' ? '☀️ Light' : '🌙 Dark'}</button>
+              <button class="btn btn-outline btn-sm" onclick="navigate('/login')">Login</button>
+              <button class="btn btn-primary btn-sm" onclick="navigate('/register-patient')">Get Started</button>
+            </div>
+          </div>
+        </header>
+
+        <section class="hero">
+          <div class="container grid grid-2 gap-6 items-center">
+            <div>
+              <span class="badge badge-blue">Centralized Consent-First Healthcare SaaS</span>
+              <h1 class="mt-3">Your Health Records. Connected Everywhere.</h1>
+              <p class="mt-4 text-muted" style="font-size:16px">One secure platform connecting patients, doctors and hospitals through centralized digital healthcare records.</p>
+              <div class="flex flex-wrap gap-3 mt-6">
+                <button class="btn btn-primary" onclick="navigate('/register-patient')">Get Started</button>
+                <button class="btn btn-outline" onclick="navigate('/register-hospital')">Hospital Registration</button>
+                <button class="btn btn-ghost" onclick="navigate('/login')">Try Live Demo →</button>
+              </div>
+            </div>
+            <div class="hero-preview">
+              <div class="flex justify-between items-center mb-4">
+                <span class="text-xs font-semibold text-muted">MediConnect Clinical Hub</span>
+                <span class="badge badge-green">Consent Verified</span>
+              </div>
+              <div class="card mb-4" style="padding:14px">
+                <div class="flex justify-between items-center">
+                  <div><strong>Rahul Sharma</strong><div class="text-xs font-mono" style="color:var(--primary)">MED-2026-00001</div></div>
+                  <span class="badge badge-red">Allergy: Penicillin</span>
+                </div>
+              </div>
+              <div class="card" style="padding:14px">
+                <div class="text-xs font-semibold text-muted mb-2">CONNECTED MEDICAL RECORDS</div>
+                <div class="text-sm font-semibold">Cardiology OPD & Lipid Panel</div>
+                <div class="text-xs text-muted">Apollo Multispeciality • Dr. Vikram Deshmukh • 132/84 mmHg</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="features" class="container" style="padding:56px 20px">
+          <h2 style="text-align:center;font-size:26px">Platform Capabilities</h2>
+          <div class="grid grid-3 gap-4 mt-6">
+            ${[
+              ['Centralized Medical Records', 'Single lifelong Patient ID unifying OPD visits, vitals, and clinical notes.'],
+              ['Multi-Hospital Connectivity', 'Seamless record exchange across verified hospitals and clinics.'],
+              ['Secure Patient Consent', 'OTP-verified, time-bound consent with instant revocation.'],
+              ['Digital Prescriptions', 'Structured e-prescriptions with printable PDF exports.'],
+              ['Diagnostic Reports', 'Attach lab panels and imaging summaries directly to visits.'],
+              ['Immutable Audit Trail', 'Finalized records cannot be overwritten—only amended transparently.']
+            ].map(([t, d]) => `<div class="card"><h3 class="text-sm font-bold">${t}</h3><p class="text-xs text-muted mt-2">${d}</p></div>`).join('')}
+          </div>
+        </section>
+
+        <section id="how" style="background:var(--surface);border-top:1px solid var(--border);padding:48px 20px">
+          <div class="container">
+            <h2 style="text-align:center;font-size:24px">How It Works</h2>
+            <div class="grid grid-4 gap-4 mt-6">
+              ${[
+                ['Step 1', 'Register & get your unique Patient ID (MED-2026-XXXXX).'],
+                ['Step 2', 'Visit any verified MediConnect hospital.'],
+                ['Step 3', 'Authorize time-bound access via OTP consent.'],
+                ['Step 4', 'Access prescriptions & history anytime.']
+              ].map(([s, d]) => `<div class="card"><span class="badge badge-blue">${s}</span><p class="text-xs mt-3">${d}</p></div>`).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    /* ==================== AUTH PAGES ==================== */
+    function renderLogin() {
+      return `
+        <div class="container" style="min-height:100vh;display:grid;place-items:center;padding:32px 16px">
+          <div class="card" style="width:100%;max-width:440px">
+            <div class="flex justify-between items-center mb-4">
+              <a href="#/" class="brand" onclick="navigate('/')"><span class="brand-icon">M</span> MediConnect</a>
+              <button class="btn btn-ghost btn-sm" onclick="navigate('/')">Home</button>
+            </div>
+            <h2 style="font-size:20px">Portal Login</h2>
+            <p class="text-xs text-muted mt-2 mb-4">Choose a demo portal below or sign in with credentials.</p>
+
+            <div class="flex flex-col gap-2 mb-4">
+              <button class="btn btn-primary" onclick="demoLogin('patient')">Login as Patient Demo (patient@demo.com)</button>
+              <button class="btn btn-secondary" onclick="demoLogin('hospital')">Login as Hospital Demo (hospital@demo.com)</button>
+              <button class="btn btn-outline" onclick="demoLogin('admin')">Login as Super Admin Demo (admin@demo.com)</button>
+            </div>
+
+            <div style="border-top:1px solid var(--border);padding-top:14px;margin-top:14px">
+              <form onsubmit="handleHospitalCustomLogin(event)">
+                <div class="field"><label>Hospital Email Login (Approved Hospitals Only)</label>
+                  <input id="hosp-email" class="input" type="email" placeholder="hospital@demo.com" required />
+                </div>
+                <button class="btn btn-outline" style="width:100%" type="submit">Sign in as Hospital</button>
+              </form>
+            </div>
+
+            <div class="flex justify-between text-xs mt-4">
+              <a href="#/register-patient" onclick="navigate('/register-patient')" style="color:var(--primary);font-weight:600">New Patient? Register</a>
+              <a href="#/register-hospital" onclick="navigate('/register-hospital')" style="color:var(--primary);font-weight:600">Register Hospital</a>
+            </div>
+            <p class="text-xs text-muted mt-4" style="text-align:center;font-size:11px">Prototype mode: localStorage authentication for demonstration only.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleHospitalCustomLogin(e) {
+      e.preventDefault();
+      const email = document.getElementById('hosp-email').value.trim().toLowerCase();
+      const h = state.hospitals.find(x => x.email.toLowerCase() === email);
+      if (!h) return toast('Not Found', 'No hospital registered with this email.', 'danger');
+      if (h.status !== 'APPROVED') return toast('Access Blocked', `Hospital status is ${h.status}. Awaiting Super Admin approval.`, 'warning');
+      state.session = { role: 'hospital', name: h.name, email: h.email, hospitalId: h.id };
+      saveState();
+      toast('Hospital Login Successful', h.name, 'success');
+      navigate('/hospital');
+    }
+
+    function renderPatientRegister() {
+      return `
+        <div class="container" style="min-height:100vh;display:grid;place-items:center;padding:24px 16px">
+          <div class="card" style="width:100%;max-width:480px">
+            <h2 style="font-size:20px">Patient Registration</h2>
+            <p class="text-xs text-muted mb-4">Generate your unique MediConnect Patient ID instantly.</p>
+            <form onsubmit="handlePatientRegister(event)">
+              <div class="field"><label>Full Name *</label><input id="p-name" class="input" required placeholder="e.g., Aarav Sharma" /></div>
+              <div class="grid grid-2 gap-3">
+                <div class="field"><label>Date of Birth *</label><input id="p-dob" class="input" type="date" value="1995-05-10" required /></div>
+                <div class="field"><label>Gender</label><select id="p-gender" class="select"><option>Male</option><option>Female</option><option>Other</option></select></div>
+              </div>
+              <div class="field"><label>Mobile Number (10 digits) *</label><input id="p-mobile" class="input" required placeholder="9876543210" /></div>
+              <div class="field"><label>Email (Optional)</label><input id="p-email" class="input" type="email" placeholder="name@example.com" /></div>
+              <button class="btn btn-primary" style="width:100%" type="submit">Register & Generate Patient ID</button>
+            </form>
+            <div class="mt-4 text-xs" style="text-align:center"><a href="#/login" onclick="navigate('/login')" style="color:var(--primary)">← Back to Login</a></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handlePatientRegister(e) {
+      e.preventDefault();
+      const pid = `MED-2026-${String(state.patients.length + 1).padStart(5, '0')}`;
+      const p = {
+        id: 'pat-' + Date.now(), patientId: pid,
+        fullName: document.getElementById('p-name').value.trim(),
+        dob: document.getElementById('p-dob').value, age: 30,
+        gender: document.getElementById('p-gender').value,
+        mobile: document.getElementById('p-mobile').value.trim(),
+        email: document.getElementById('p-email').value.trim() || `${pid}@mediconnect.local`,
+        bloodGroup: 'O+', address: 'India', allergies: [], registeredAt: new Date().toISOString().slice(0, 10)
+      };
+      state.patients.unshift(p);
+      addAudit(p.fullName, 'PATIENT_REGISTERED', pid);
+      saveState();
+      openModal('Registration Successful!', `
+        <div style="text-align:center;padding:12px 0">
+          <p class="text-sm">Welcome to MediConnect, <strong>${p.fullName}</strong>.</p>
+          <div class="card mt-4" style="background:var(--primary-soft)">
+            <div class="text-xs text-muted">YOUR UNIQUE PATIENT ID</div>
+            <div class="font-mono font-bold mt-2" style="font-size:24px;color:var(--primary)">${pid}</div>
+          </div>
+          <button class="btn btn-primary mt-4" onclick="closeModal();navigate('/login')">Proceed to Login</button>
+        </div>
+      `);
+    }
+
+    function renderHospitalRegister() {
+      return `
+        <div class="container" style="min-height:100vh;display:grid;place-items:center;padding:24px 16px">
+          <div class="card" style="width:100%;max-width:540px">
+            <h2 style="font-size:20px">Hospital Registration</h2>
+            <p class="text-xs text-muted mb-4">Submitted hospitals require Super Admin approval before login is enabled.</p>
+            <form onsubmit="handleHospitalRegister(event)">
+              <div class="grid grid-2 gap-3">
+                <div class="field"><label>Hospital Name *</label><input id="h-name" class="input" required placeholder="Apex Care Hospital" /></div>
+                <div class="field"><label>Registration Number *</label><input id="h-reg" class="input" required placeholder="REG-GJ-2026-55012" /></div>
+              </div>
+              <div class="grid grid-2 gap-3">
+                <div class="field"><label>City *</label><input id="h-city" class="input" required placeholder="Surat" /></div>
+                <div class="field"><label>State *</label><input id="h-state" class="input" required placeholder="Gujarat" /></div>
+              </div>
+              <div class="grid grid-2 gap-3">
+                <div class="field"><label>Official Email *</label><input id="h-email" class="input" type="email" required placeholder="admin@apexcare.org" /></div>
+                <div class="field"><label>Administrator Name *</label><input id="h-admin" class="input" required placeholder="Dr. Rajesh Mehta" /></div>
+              </div>
+              <button class="btn btn-primary" style="width:100%" type="submit">Submit for Super Admin Verification</button>
+            </form>
+            <div class="mt-4 text-xs" style="text-align:center"><a href="#/login" onclick="navigate('/login')" style="color:var(--primary)">← Back to Login</a></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function handleHospitalRegister(e) {
+      e.preventDefault();
+      const h = {
+        id: 'hosp-' + Date.now(),
+        name: document.getElementById('h-name').value.trim(),
+        regNo: document.getElementById('h-reg').value.trim(),
+        type: 'Multispeciality',
+        city: document.getElementById('h-city').value.trim(),
+        state: document.getElementById('h-state').value.trim(),
+        contact: '+91 261 240 0000',
+        email: document.getElementById('h-email').value.trim(),
+        adminName: document.getElementById('h-admin').value.trim(),
+        status: 'PENDING',
+        submittedDate: new Date().toISOString().slice(0, 10)
+      };
+      state.hospitals.unshift(h);
+      addAudit(h.name, 'HOSPITAL_APPLIED', h.regNo);
+      saveState();
+      openModal('Application Submitted', `
+        <p class="text-sm">Your hospital registration has been submitted successfully. Your account is awaiting Super Admin verification.</p>
+        <p class="text-xs text-muted mt-3">Tip: Log in to the Super Admin Demo portal to approve <strong>${h.name}</strong> and unlock its login.</p>
+        <button class="btn btn-primary mt-4" onclick="closeModal();navigate('/login')">Go to Login</button>
+      `);
+    }
+
+    /* ==================== PORTAL SHELL ==================== */
+    function renderShell(portalName, navItems, contentHtml) {
+      const s = state.session;
+      return `
+        <div class="portal-shell">
+          <aside class="sidebar ${sidebarOpen ? 'open' : ''}">
+            <div class="sidebar-header">
+              <div class="brand"><span class="brand-icon">M</span><div><div>MediConnect</div><div class="text-xs text-muted" style="font-weight:500">${portalName}</div></div></div>
+              <button class="btn btn-ghost btn-sm mobile-only" onclick="sidebarOpen=false;render()">✕</button>
+            </div>
+            <div class="sidebar-nav">
+              ${navItems.map(item => `
+                <button class="nav-item ${route === item.path ? 'active' : ''}" onclick="navigate('${item.path}')">
+                  <span>${item.label}</span>
+                  ${item.badge ? `<span class="badge badge-blue">${item.badge}</span>` : ''}
+                </button>
+              `).join('')}
+            </div>
+            <div style="padding:12px;border-top:1px solid var(--border)">
+              <button class="btn btn-outline" style="width:100%;color:var(--danger)" onclick="logout()">Logout</button>
+            </div>
+          </aside>
+
+          <div class="portal-main">
+            <header class="portal-topbar">
+              <div class="flex items-center gap-3">
+                <button class="btn btn-outline btn-sm mobile-only" onclick="sidebarOpen=true;render()">☰</button>
+                <div>
+                  <div class="text-sm font-bold">${s.role === 'patient' ? `Welcome back, ${s.name.split(' ')[0]}!` : s.name}</div>
+                  <div class="text-xs text-muted">${s.patientId ? `Patient ID: ${s.patientId}` : s.email}</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button class="btn btn-outline btn-sm" onclick="toggleTheme()">${state.theme === 'dark' ? '☀️' : '🌙'}</button>
+                <button class="btn btn-outline btn-sm" onclick="resetDemo()">Reset Demo</button>
+              </div>
+            </header>
+            <main class="portal-body">${contentHtml}</main>
+          </div>
+        </div>
+      `;
+    }
+
+    function resetDemo() {
+      localStorage.removeItem(STORE_KEY);
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      toast('Demo Reset', 'All sample data restored.', 'info');
+      navigate('/');
+    }
+
+    /* ==================== PATIENT PORTAL ==================== */
+    function renderPatientPortal() {
+      const pid = state.session.patientId;
+      const myRecs = state.records.filter(r => r.patientId === pid && r.status === 'FINALIZED');
+      const myConsents = state.consents.filter(c => c.patientId === pid);
+      const pendingCount = myConsents.filter(c => c.status === 'AWAITING_CONSENT').length;
+      const myApts = state.appointments.filter(a => a.patientId === pid);
+
+      const nav = [
+        { label: 'Overview', path: '/patient' },
+        { label: 'My Medical History', path: '/patient/history' },
+        { label: 'Prescriptions', path: '/patient/prescriptions' },
+        { label: 'Consent Management', path: '/patient/consents', badge: pendingCount || '' },
+        { label: 'Appointments', path: '/patient/appointments' }
+      ];
+
+      let body = '';
+      if (route === '/patient') {
+        body = `
+          ${pendingCount ? `<div class="card mb-4 flex justify-between items-center flex-wrap gap-3" style="background:var(--warning-soft);border-color:var(--warning)">
+            <div class="text-sm"><strong>${pendingCount} Pending Hospital Access Request</strong> awaiting your consent approval.</div>
+            <button class="btn btn-secondary btn-sm" onclick="navigate('/patient/consents')">Review Request</button>
+          </div>` : ''}
+          <div class="grid grid-4 gap-4 mb-4">
+            <div class="card"><div class="stat-label">Hospital Visits</div><div class="stat-val">${myRecs.length}</div></div>
+            <div class="card"><div class="stat-label">Prescriptions</div><div class="stat-val">${myRecs.reduce((a, r) => a + r.prescriptions.length, 0)}</div></div>
+            <div class="card"><div class="stat-label">Lab Reports</div><div class="stat-val">${myRecs.reduce((a, r) => a + r.labReports.length, 0)}</div></div>
+            <div class="card"><div class="stat-label">Appointments</div><div class="stat-val">${myApts.length}</div></div>
+          </div>
+          <div class="card">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-bold">Recent Medical History (Read-Only)</h3>
+              <button class="btn btn-outline btn-sm" onclick="navigate('/patient/history')">Full Timeline</button>
+            </div>
+            ${myRecs.map(r => `
+              <div class="card mb-4 flex justify-between items-center flex-wrap gap-3" style="padding:14px">
+                <div>
+                  <div class="font-semibold">${r.diagnosis} <span class="badge badge-blue">${r.department}</span></div>
+                  <div class="text-xs text-muted mt-2">${r.hospitalName} • ${r.doctorName} • ${r.visitDate}</div>
+                </div>
+                <button class="btn btn-outline btn-sm" onclick="viewRecordModal('${r.id}', false)">View Details</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (route === '/patient/history') {
+        body = `
+          <div class="flex justify-between items-center mb-4">
+            <h2 style="font-size:20px">My Medical History Timeline</h2>
+            <span class="badge badge-slate">Read-Only Clinical Records</span>
+          </div>
+          ${myRecs.map(r => `
+            <div class="card mb-4">
+              <div class="flex justify-between items-center flex-wrap gap-2">
+                <div><strong>${r.diagnosis}</strong> <span class="badge badge-blue">${r.code}</span><div class="text-xs text-muted mt-2">${r.hospitalName} • ${r.doctorName} • ${r.visitDate}</div></div>
+                <div class="flex gap-2">
+                  <button class="btn btn-outline btn-sm" onclick="viewRecordModal('${r.id}', false)">Complete Record</button>
+                  <button class="btn btn-primary btn-sm" onclick="printRecord('${r.id}')">Download PDF</button>
+                </div>
+              </div>
+              <p class="text-xs text-muted mt-3"><strong>Symptoms:</strong> ${r.symptoms} | <strong>BP:</strong> ${r.bp} | <strong>Temp:</strong> ${r.temp}</p>
+            </div>
+          `).join('')}
+        `;
+      } else if (route === '/patient/prescriptions') {
+        body = `
+          <h2 style="font-size:20px" class="mb-4">Digital Prescriptions</h2>
+          ${myRecs.map(r => `
+            <div class="card mb-4">
+              <div class="flex justify-between items-center mb-3">
+                <div><strong>${r.hospitalName}</strong> — ${r.doctorName} <span class="text-xs text-muted">(${r.visitDate})</span></div>
+                <button class="btn btn-primary btn-sm" onclick="printRecord('${r.id}')">Download PDF</button>
+              </div>
+              <div class="table-wrap"><table><tr><th>Medicine</th><th>Dosage</th><th>Frequency</th><th>Duration</th></tr>
+                ${r.prescriptions.map(m => `<tr><td><strong>${m.name}</strong></td><td>${m.dosage}</td><td>${m.frequency}</td><td>${m.duration}</td></tr>`).join('')}
+              </table></div>
+            </div>
+          `).join('')}
+        `;
+      } else if (route === '/patient/consents') {
+        body = `
+          <h2 style="font-size:20px" class="mb-4">Consent Management</h2>
+          ${myConsents.map(c => `
+            <div class="card mb-4 flex justify-between items-center flex-wrap gap-3">
+              <div>
+                <div class="font-semibold">${c.hospitalName} <span class="badge ${c.status === 'GRANTED' ? 'badge-green' : c.status === 'AWAITING_CONSENT' ? 'badge-amber' : 'badge-red'}">${c.status.replace('_', ' ')}</span></div>
+                <div class="text-xs text-muted mt-2">Purpose: ${c.purpose} • Duration: ${c.duration} • ${c.date}</div>
+              </div>
+              <div class="flex gap-2">
+                ${c.status === 'AWAITING_CONSENT' ? `
+                  <button class="btn btn-success btn-sm" onclick="setConsent('${c.id}','GRANTED')">Approve Access</button>
+                  <button class="btn btn-danger btn-sm" onclick="setConsent('${c.id}','DENIED')">Deny</button>
+                ` : ''}
+                ${c.status === 'GRANTED' ? `<button class="btn btn-danger btn-sm" onclick="setConsent('${c.id}','REVOKED')">Revoke Access</button>` : ''}
+              </div>
+            </div>
+          `).join('')}
+        `;
+      } else {
+        body = `
+          <h2 style="font-size:20px" class="mb-4">Upcoming Appointments</h2>
+          <div class="grid grid-2 gap-4">
+            ${myApts.map(a => `<div class="card"><strong>${a.doctorName}</strong><div class="text-xs text-muted mt-2">${a.hospitalName} • ${a.date} at ${a.time}</div><p class="text-xs mt-2">${a.reason}</p><span class="badge badge-blue mt-3">${a.status}</span></div>`).join('')}
+          </div>
+        `;
+      }
+
+      return renderShell('Patient Portal', nav, body);
+    }
+
+    function setConsent(consentId, status) {
+      const c = state.consents.find(x => x.id === consentId);
+      if (!c) return;
+      c.status = status;
+      addAudit(state.session?.name || 'Patient', `CONSENT_${status}`, `${c.hospitalName} -> ${c.patientId}`, status === 'GRANTED' ? 'INFO' : 'WARNING');
+      saveState();
+      toast('Consent Updated', `${c.hospitalName} is now ${status.replace('_', ' ')}.`, status === 'GRANTED' ? 'success' : 'warning');
+      render();
+    }
+
+    /* ==================== HOSPITAL PORTAL ==================== */
+    function renderHospitalPortal() {
+      const hid = state.session.hospitalId;
+      const hospRecs = state.records.filter(r => r.hospitalId === hid);
+      const nav = [
+        { label: 'Overview', path: '/hospital' },
+        { label: 'Patient Search (Consent)', path: '/hospital/search' },
+        { label: 'Add Medical Record', path: '/hospital/add-record' },
+        { label: 'Medical Records', path: '/hospital/records' }
+      ];
+
+      let body = '';
+      if (route === '/hospital') {
+        body = `
+          <div class="grid grid-4 gap-4 mb-4">
+            <div class="card"><div class="stat-label">Network Patients</div><div class="stat-val">${state.patients.length}</div></div>
+            <div class="card"><div class="stat-label">Appointments</div><div class="stat-val">${state.appointments.filter(a => a.hospitalId === hid).length}</div></div>
+            <div class="card"><div class="stat-label">Doctors</div><div class="stat-val">${state.doctors.filter(d => d.hospitalId === hid).length}</div></div>
+            <div class="card"><div class="stat-label">Records Created</div><div class="stat-val">${hospRecs.length}</div></div>
+          </div>
+          <div class="card">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-bold">Quick Actions</h3>
+              <div class="flex gap-2">
+                <button class="btn btn-outline btn-sm" onclick="navigate('/hospital/search')">Search Patient</button>
+                <button class="btn btn-primary btn-sm" onclick="navigate('/hospital/add-record')">+ Add Medical Record</button>
+              </div>
+            </div>
+            <div class="table-wrap"><table><tr><th>Record</th><th>Patient</th><th>Doctor</th><th>Diagnosis</th><th>Status</th></tr>
+              ${hospRecs.map(r => `<tr><td class="font-mono">${r.code}</td><td>${r.patientName} (${r.patientId})</td><td>${r.doctorName}</td><td>${r.diagnosis}</td><td><span class="badge badge-green">${r.status}</span></td></tr>`).join('')}
+            </table></div>
+          </div>
+        `;
+      } else if (route === '/hospital/search') {
+        const p = state.patients.find(x => x.patientId === searchedPatientId) || state.patients[0];
+        const consent = state.consents.find(c => c.patientId === p.patientId && c.hospitalId === hid);
+        const status = consent ? consent.status : 'NOT_REQUESTED';
+        const pRecs = status === 'GRANTED' ? state.records.filter(r => r.patientId === p.patientId && r.status === 'FINALIZED') : [];
+
+        body = `
+          <h2 style="font-size:20px" class="mb-4">Consent-Gated Patient Search</h2>
+          <div class="card mb-4">
+            <form onsubmit="handlePatientSearch(event)" class="flex gap-2 flex-wrap">
+              <input id="search-input" class="input" style="flex:1;min-width:220px" value="${searchQuery}" placeholder="Search Patient ID (MED-2026-00001), Name, or Mobile..." />
+              <button class="btn btn-primary" type="submit">Search</button>
+            </form>
+            <div class="flex gap-2 flex-wrap mt-3 text-xs">
+              ${state.patients.map(x => `<button class="btn btn-outline btn-sm" onclick="searchedPatientId='${x.patientId}';searchQuery='${x.patientId}';render()">${x.patientId} (${x.fullName.split(' ')[0]})</button>`).join('')}
+            </div>
+          </div>
+
+          <div class="card mb-4">
+            <div class="flex justify-between items-center flex-wrap gap-3">
+              <div>
+                <h3 class="font-bold">${p.fullName} <span class="badge badge-blue">${p.patientId}</span></h3>
+                <div class="text-xs text-muted mt-2">Age: ${p.age} yrs • Gender: ${p.gender} • Mobile: <span class="font-mono">${maskMobile(p.mobile)}</span></div>
+              </div>
+              <div>
+                ${status !== 'GRANTED'
+                  ? `<button class="btn btn-primary" onclick="openAccessRequestModal('${p.patientId}')">Request Medical Record Access</button>`
+                  : `<button class="btn btn-success" onclick="navigate('/hospital/add-record')">+ Add Medical Record</button>`}
+              </div>
+            </div>
+            <div class="flex gap-2 flex-wrap mt-4" style="border-top:1px solid var(--border);padding-top:12px">
+              <span class="text-xs text-muted">Simulate Consent State:</span>
+              ${['AWAITING_CONSENT', 'GRANTED', 'DENIED', 'EXPIRED', 'REVOKED'].map(st => `
+                <button class="btn btn-sm ${status === st ? 'btn-primary' : 'btn-outline'}" onclick="simulateHospitalConsent('${p.patientId}','${st}')">${st.replace('_', ' ')}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          ${status === 'GRANTED' ? `
+            <div class="card" style="border-color:var(--success)">
+              <div class="badge badge-green mb-4">Access Granted — Authorized Medical History Unlocked</div>
+              ${pRecs.length === 0 ? '<p class="text-sm text-muted">No finalized records yet.</p>' : pRecs.map(r => `
+                <div class="card mb-4 flex justify-between items-center flex-wrap gap-2" style="padding:14px">
+                  <div><strong>${r.diagnosis}</strong> <span class="badge badge-slate">${r.code}</span><div class="text-xs text-muted mt-2">${r.hospitalName} • ${r.doctorName} • ${r.visitDate}</div></div>
+                  <button class="btn btn-outline btn-sm" onclick="viewRecordModal('${r.id}', true)">Inspect / Amend</button>
+                </div>
+              `).join('')}
+            </div>
+          ` : `
+            <div class="card" style="text-align:center;padding:36px">
+              <span class="badge ${status === 'AWAITING_CONSENT' ? 'badge-amber' : status === 'NOT_REQUESTED' ? 'badge-slate' : 'badge-red'}">State: ${status.replace('_', ' ')}</span>
+              <h3 class="mt-3">Medical History is Protected</h3>
+              <p class="text-xs text-muted mt-2">Records remain strictly hidden until patient OTP consent is approved.</p>
+            </div>
+          `}
+        `;
+      } else if (route === '/hospital/add-record') {
+        body = `
+          <h2 style="font-size:20px" class="mb-4">Add Medical History Record</h2>
+          <div class="card">
+            <form onsubmit="handleCreateRecord(event)">
+              <div class="grid grid-2 gap-3">
+                <div class="field"><label>Patient</label>
+                  <select id="rec-pid" class="select">${state.patients.map(p => `<option value="${p.patientId}">${p.patientId} — ${p.fullName}</option>`).join('')}</select>
+                </div>
+                <div class="field"><label>Doctor</label>
+                  <select id="rec-doc" class="select">${state.doctors.filter(d => d.hospitalId === hid).map(d => `<option value="${d.name}">${d.name} (${d.department})</option>`).join('')}</select>
+                </div>
+              </div>
+              <div class="grid grid-2 gap-3">
+                <div class="field"><label>Symptoms *</label><input id="rec-sym" class="input" required placeholder="e.g., Persistent cough, mild fever" /></div>
+                <div class="field"><label>Diagnosis *</label><input id="rec-diag" class="input" required placeholder="e.g., Acute Viral Bronchitis" /></div>
+              </div>
+              <div class="grid grid-3 gap-3">
+                <div class="field"><label>Blood Pressure</label><input id="rec-bp" class="input" value="122/80 mmHg" /></div>
+                <div class="field"><label>Heart Rate</label><input id="rec-hr" class="input" value="74 bpm" /></div>
+                <div class="field"><label>Temperature</label><input id="rec-temp" class="input" value="98.4 °F" /></div>
+              </div>
+              <div class="grid grid-3 gap-3">
+                <div class="field"><label>Medicine Name</label><input id="rec-med" class="input" placeholder="e.g., Azithromycin" /></div>
+                <div class="field"><label>Dosage</label><input id="rec-dose" class="input" value="500 mg" /></div>
+                <div class="field"><label>Duration</label><input id="rec-dur" class="input" value="5 days" /></div>
+              </div>
+              <div class="field"><label>Doctor Clinical Notes</label><textarea id="rec-notes" class="textarea" rows="3" placeholder="Examination findings and follow-up plan..."></textarea></div>
+              <div class="flex gap-2">
+                <button class="btn btn-primary" type="submit">Submit Finalized Record (Immutable)</button>
+                <button class="btn btn-outline" type="button" onclick="navigate('/hospital/records')">Cancel</button>
+              </div>
+            </form>
+          </div>
+        `;
+      } else {
+        body = `
+          <h2 style="font-size:20px" class="mb-4">Hospital Medical Records</h2>
+          <div class="card table-wrap">
+            <table><tr><th>Code</th><th>Patient</th><th>Diagnosis</th><th>Date</th><th>Action</th></tr>
+              ${hospRecs.map(r => `<tr><td class="font-mono">${r.code}</td><td>${r.patientName} (${r.patientId})</td><td>${r.diagnosis}</td><td>${r.visitDate}</td><td><button class="btn btn-outline btn-sm" onclick="viewRecordModal('${r.id}', true)">View / Amend</button></td></tr>`).join('')}
+            </table>
+          </div>
+        `;
+      }
+
+      return renderShell('Hospital Portal', nav, body);
+    }
+
+    function handlePatientSearch(e) {
+      e.preventDefault();
+      searchQuery = document.getElementById('search-input').value.trim();
+      const q = searchQuery.toLowerCase();
+      const match = state.patients.find(p => p.patientId.toLowerCase() === q || p.fullName.toLowerCase().includes(q) || p.mobile.includes(q));
+      if (!match) return toast('No Patient Found', 'Try MED-2026-00001 or Rahul Sharma.', 'warning');
+      searchedPatientId = match.patientId;
+      render();
+    }
+
+    function openAccessRequestModal(patientId) {
+      const p = state.patients.find(x => x.patientId === patientId);
+      openModal('Request Medical Record Access', `
+        <p class="text-sm mb-4">Requesting access for <strong>${p.fullName}</strong> (${p.patientId}) from <strong>${state.session.name}</strong>.</p>
+        <div class="field"><label>Access Duration</label><select id="req-dur" class="select"><option>24 Hours</option><option selected>7 Days</option><option>30 Days</option></select></div>
+        <div class="field"><label>Purpose</label><select id="req-purp" class="select"><option>Outpatient Consultation</option><option>Emergency Care</option><option>Pre-Surgical Review</option></select></div>
+        <div class="field"><label>Simulated Patient OTP (Enter 123456 for instant approval)</label><input id="req-otp" class="input font-mono" placeholder="123456" /></div>
+        <div class="flex gap-2 justify-between mt-4">
+          <button class="btn btn-outline" onclick="submitAccessReq('${patientId}', false)">Send Async Request</button>
+          <button class="btn btn-success" onclick="submitAccessReq('${patientId}', true)">Verify OTP & Unlock</button>
+        </div>
+      `);
+    }
+
+    function submitAccessReq(patientId, instant) {
+      const p = state.patients.find(x => x.patientId === patientId);
+      const otp = document.getElementById('req-otp').value.trim();
+      if (instant && otp !== '123456') return toast('Invalid Demo OTP', 'Enter 123456 to simulate patient OTP verification.', 'warning');
+      const status = instant ? 'GRANTED' : 'AWAITING_CONSENT';
+      state.consents = state.consents.filter(c => !(c.patientId === patientId && c.hospitalId === state.session.hospitalId));
+      state.consents.unshift({
+        id: 'cns-' + Date.now(), patientId, patientName: p.fullName,
+        hospitalId: state.session.hospitalId, hospitalName: state.session.name,
+        purpose: document.getElementById('req-purp').value,
+        duration: document.getElementById('req-dur').value,
+        status, date: new Date().toLocaleString()
+      });
+      addAudit(state.session.name, `CONSENT_${status}`, patientId);
+      saveState();
+      closeModal();
+      toast(instant ? 'Consent Approved' : 'Request Sent', `Status: ${status.replace('_', ' ')}`, instant ? 'success' : 'info');
+      render();
+    }
+
+    function simulateHospitalConsent(patientId, status) {
+      const p = state.patients.find(x => x.patientId === patientId);
+      state.consents = state.consents.filter(c => !(c.patientId === patientId && c.hospitalId === state.session.hospitalId));
+      state.consents.unshift({
+        id: 'cns-' + Date.now(), patientId, patientName: p.fullName,
+        hospitalId: state.session.hospitalId, hospitalName: state.session.name,
+        purpose: 'Simulated Clinical Workflow', duration: '7 Days',
+        status, date: new Date().toLocaleString()
+      });
+      saveState();
+      render();
+    }
+
+    function handleCreateRecord(e) {
+      e.preventDefault();
+      const pid = document.getElementById('rec-pid').value;
+      const p = state.patients.find(x => x.patientId === pid);
+      const code = `MR-2026-${Math.floor(1100 + Math.random() * 8800)}`;
+      const medName = document.getElementById('rec-med').value.trim();
+      state.records.unshift({
+        id: 'rec-' + Date.now(), code, patientId: pid, patientName: p.fullName,
+        hospitalId: state.session.hospitalId, hospitalName: state.session.name,
+        doctorName: document.getElementById('rec-doc').value, department: 'General Medicine',
+        visitDate: new Date().toISOString().slice(0, 10), visitType: 'Outpatient (OPD)',
+        symptoms: document.getElementById('rec-sym').value.trim(),
+        diagnosis: document.getElementById('rec-diag').value.trim(),
+        bp: document.getElementById('rec-bp').value, hr: document.getElementById('rec-hr').value,
+        temp: document.getElementById('rec-temp').value, weight: '72 kg',
+        allergies: p.allergies.join(', ') || 'None',
+        notes: document.getElementById('rec-notes').value.trim() || 'Follow-up advised.',
+        prescriptions: medName ? [{ name: medName, dosage: document.getElementById('rec-dose').value, frequency: 'Twice daily', duration: document.getElementById('rec-dur').value, instructions: 'After meals' }] : [],
+        labReports: [], status: 'FINALIZED', amendments: []
+      });
+      addAudit(state.session.name, 'RECORD_FINALIZED', code);
+      saveState();
+      toast('Medical Record Finalized', `${code} is now immutable.`, 'success');
+      navigate('/hospital/records');
+    }
+
+    /* ==================== SUPER ADMIN PORTAL ==================== */
+    function renderAdminPortal() {
+      const pending = state.hospitals.filter(h => h.status === 'PENDING');
+      const nav = [
+        { label: 'Overview', path: '/admin' },
+        { label: 'Hospital Applications', path: '/admin/applications', badge: pending.length || '' },
+        { label: 'Registered Hospitals', path: '/admin/hospitals' },
+        { label: 'Audit Logs', path: '/admin/audit' }
+      ];
+
+      let body = '';
+      if (route === '/admin') {
+        body = `
+          <div class="grid grid-4 gap-4 mb-4">
+            <div class="card"><div class="stat-label">Total Hospitals</div><div class="stat-val">${state.hospitals.length}</div></div>
+            <div class="card"><div class="stat-label">Pending Applications</div><div class="stat-val" style="color:var(--warning)">${pending.length}</div></div>
+            <div class="card"><div class="stat-label">Total Patients</div><div class="stat-val">${state.patients.length}</div></div>
+            <div class="card"><div class="stat-label">Medical Records</div><div class="stat-val">${state.records.length}</div></div>
+          </div>
+          <div class="card">
+            <div class="flex justify-between items-center mb-4">
+              <h3 class="font-bold">Pending Hospital Verification Queue</h3>
+              <button class="btn btn-primary btn-sm" onclick="navigate('/admin/applications')">Review All</button>
+            </div>
+            ${pending.length === 0 ? '<p class="text-sm text-muted">All hospital applications reviewed.</p>' : pending.map(h => `
+              <div class="card mb-3 flex justify-between items-center flex-wrap gap-2" style="padding:14px">
+                <div><strong>${h.name}</strong> <span class="font-mono text-xs text-muted">(${h.regNo})</span><div class="text-xs text-muted">${h.city}, ${h.state} • ${h.email}</div></div>
+                <div class="flex gap-2">
+                  <button class="btn btn-success btn-sm" onclick="setHospitalStatus('${h.id}','APPROVED')">Approve</button>
+                  <button class="btn btn-danger btn-sm" onclick="setHospitalStatus('${h.id}','REJECTED')">Reject</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (route === '/admin/applications') {
+        body = `
+          <h2 style="font-size:20px" class="mb-4">Hospital Applications (${pending.length})</h2>
+          <div class="card table-wrap">
+            ${pending.length === 0 ? '<p class="text-sm text-muted">No pending applications.</p>' : `
+              <table><tr><th>Hospital</th><th>Reg No</th><th>Location</th><th>Email</th><th>Actions</th></tr>
+                ${pending.map(h => `<tr><td><strong>${h.name}</strong></td><td class="font-mono">${h.regNo}</td><td>${h.city}, ${h.state}</td><td>${h.email}</td>
+                  <td class="flex gap-2"><button class="btn btn-success btn-sm" onclick="setHospitalStatus('${h.id}','APPROVED')">Approve</button><button class="btn btn-danger btn-sm" onclick="setHospitalStatus('${h.id}','REJECTED')">Reject</button></td></tr>`).join('')}
+              </table>
+            `}
+          </div>
+        `;
+      } else if (route === '/admin/hospitals') {
+        body = `
+          <h2 style="font-size:20px" class="mb-4">Registered Hospitals</h2>
+          <div class="card table-wrap">
+            <table><tr><th>Hospital</th><th>Reg No</th><th>Status</th><th>Governance</th></tr>
+              ${state.hospitals.filter(h => h.status !== 'PENDING').map(h => `
+                <tr><td><strong>${h.name}</strong></td><td class="font-mono">${h.regNo}</td>
+                <td><span class="badge ${h.status === 'APPROVED' ? 'badge-green' : 'badge-red'}">${h.status}</span></td>
+                <td>${h.status === 'APPROVED'
+                  ? `<button class="btn btn-danger btn-sm" onclick="setHospitalStatus('${h.id}','SUSPENDED')">Suspend</button>`
+                  : `<button class="btn btn-success btn-sm" onclick="setHospitalStatus('${h.id}','APPROVED')">Activate</button>`}</td></tr>
+              `).join('')}
+            </table>
+          </div>
+        `;
+      } else {
+        body = `
+          <h2 style="font-size:20px" class="mb-4">Platform Audit Logs</h2>
+          <div class="card table-wrap">
+            <table><tr><th>Timestamp</th><th>Actor</th><th>Action</th><th>Target</th><th>Severity</th></tr>
+              ${state.auditLogs.map(l => `<tr><td class="font-mono">${l.time}</td><td>${l.actor}</td><td class="font-mono">${l.action}</td><td>${l.target}</td><td><span class="badge ${l.severity === 'WARNING' ? 'badge-amber' : 'badge-blue'}">${l.severity}</span></td></tr>`).join('')}
+            </table>
+          </div>
+        `;
+      }
+
+      return renderShell('Super Admin', nav, body);
+    }
+
+    function setHospitalStatus(hospId, status) {
+      const h = state.hospitals.find(x => x.id === hospId);
+      if (!h) return;
+      h.status = status;
+      addAudit('Super Admin', `HOSPITAL_${status}`, h.name, status === 'APPROVED' ? 'INFO' : 'WARNING');
+      saveState();
+      toast(`Hospital ${status}`, `${h.name} updated.`, status === 'APPROVED' ? 'success' : 'warning');
+      render();
+    }
+
+    /* ==================== ROUTER & BOOT ==================== */
+    function render() {
+      const app = document.getElementById('app');
+      if (route === '/' || route === '') {
+        app.innerHTML = renderLanding();
+      } else if (route === '/login') {
+        app.innerHTML = renderLogin();
+      } else if (route === '/register-patient') {
+        app.innerHTML = renderPatientRegister();
+      } else if (route === '/register-hospital') {
+        app.innerHTML = renderHospitalRegister();
+      } else if (route.startsWith('/patient')) {
+        if (state.session?.role !== 'patient') return navigate('/login');
+        app.innerHTML = renderPatientPortal();
+      } else if (route.startsWith('/hospital')) {
+        if (state.session?.role !== 'hospital') return navigate('/login');
+        app.innerHTML = renderHospitalPortal();
+      } else if (route.startsWith('/admin')) {
+        if (state.session?.role !== 'admin') return navigate('/login');
+        app.innerHTML = renderAdminPortal();
+      } else {
+        app.innerHTML = renderLanding();
+      }
+    }
+
+    window.addEventListener('hashchange', () => {
+      route = location.hash.replace('#', '') || '/';
+      render();
+    });
+
+    applyTheme();
+    render();
+  </script>
+</body>
 </html>
