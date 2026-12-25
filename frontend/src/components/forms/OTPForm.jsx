@@ -1,0 +1,1 @@
+export default function OTPForm({onSubmit}){return <form onSubmit={e=>{e.preventDefault();onSubmit?.(e.currentTarget.otp.value)}}><label>One-time password<input name="otp" inputMode="numeric" autoComplete="one-time-code" required/></label><button type="submit">Verify</button></form>}
