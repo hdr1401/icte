@@ -1,0 +1,4 @@
+.mc-auth-wrap { min-height: calc(100vh - 130px); display: flex; align-items: center; justify-content: center; padding: 24px; }
+.mc-auth-box { width: 100%; max-width: 460px; }
+.mc-form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+.mc-form-group label { font-size: 13px; font-weight: 600; color: #334155; }
