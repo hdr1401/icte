@@ -1,0 +1,1 @@
+export default function RegistrationForm({onSubmit}){return <form onSubmit={e=>{e.preventDefault();onSubmit?.(Object.fromEntries(new FormData(e.currentTarget)))}}><label>Full name<input name="fullName" required/></label><label>Mobile number<input name="phone" type="tel" required/></label><button type="submit">Continue</button></form>}
