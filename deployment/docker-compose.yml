@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: mediconnect
+      POSTGRES_USER: mediconnect
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+  api:
+    build:
+      context: ..
+      dockerfile: deployment/Dockerfile
+    env_file: ../backend/.env
+    ports: ["8000:8000"]
+    depends_on: [db]
+volumes:
+  pgdata:
